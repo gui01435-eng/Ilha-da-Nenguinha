@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ilha da Nenguinha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0d1f2d;
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background: #0d1f2d;
+      border: 4px solid #f7d774;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD */
+    #hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+      font-size: clamp(8px, 1.3vw, 12px);
+      text-shadow: 2px 2px 0 #000;
+      gap: 8px;
+    }
+
+    .hud-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid #f7d774;
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+
+    /* Tela Inicial */
+    #title-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 26, 40, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 20;
+      padding: 20px;
+    }
+
+    #title-screen h1 {
+      font-size: clamp(20px, 4vw, 38px);
+      color: #f7d774;
+      text-shadow: 4px 4px 0 #8c3b2b;
+      margin: 0 0 16px;
+      line-height: 1.4;
+    }
+
+    #title-screen p {
+      font-family: 'VT323', monospace;
+      font-size: clamp(18px, 2.8vw, 28px);
+      color: #e2e8f0;
+      margin: 0 0 28px;
+      max-width: 600px;
+    }
+
+    .btn-pixel {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(10px, 1.6vw, 14px);
+      background: #e63946;
+      color: #fff;
+      border: 4px solid #fff;
+      padding: 12px 20px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #7a121b;
+      transition: transform 0.1s;
+    }
+    .btn-pixel:active { transform: translateY(3px); box-shadow: 0 2px 0 #7a121b; }
+
+    /* Botões de escolha nos diálogos */
+    .choices-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 16px 0 10px;
+    }
+
+    .choice-btn {
+      font-family: 'VT323', monospace;
+      font-size: clamp(20px, 2.6vw, 25px);
+      background: #fff3d1;
+      color: #2b2118;
+      border: 3px solid #8c5a32;
+      padding: 10px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.1s, background 0.1s;
+    }
+    .choice-btn:hover {
+      background: #f7d774;
+      transform: translateX(4px);
+    }
+
+    .npc-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: clamp(11px, 1.8vw, 15px);
+      color: #8c3b2b;
+    }
+
+    .npc-icon {
+      font-size: 28px;
+    }
+
+    .dialog-box {
+      font-family: 'VT323', monospace;
+      font-size: clamp(21px, 2.8vw, 27px);
+      line-height: 1.35;
+      background: #fff3d1;
+      border: 3px solid #8c5a32;
+      padding: 14px 16px;
+      margin: 10px 0;
+      text-align: left;
+      color: #2b2118;
+    }
+
+    /* Modal das Missões */
+    #modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 15, 28, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 16px;
+    }
+    #modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: #fff8e7;
+      color: #2b2118;
+      border: 5px solid #8c5a32;
+      box-shadow: 0 0 0 4px #f7d774, 0 14px 40px rgba(0,0,0,0.7);
+      max-width: 760px;
+      width: 100%;
+      max-height: 92%;
+      overflow-y: auto;
+      padding: 18px;
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #8c5a32;
+      color: #fff8e7;
+      font-size: 10px;
+      padding: 5px 10px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: clamp(13px, 2.2vw, 18px);
+      margin: 4px 0 6px;
+      color: #b23a48;
+      line-height: 1.4;
+    }
+
+    .modal-date {
+      font-family: 'VT323', monospace;
+      font-size: 20px;
+      color: #5c4033;
+      margin-bottom: 14px;
+    }
+
+    .photos-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin: 10px 0 14px;
+    }
+
+    .photo-frame {
+      background: #fff;
+      padding: 8px 8px 18px;
+      border: 2px solid #d4c5b9;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+      max-width: 220px;
+      width: 100%;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      background: #e5e7eb;
+    }
+
+    .photo-caption {
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+      color: #2b2118;
+      margin-top: 8px;
+      line-height: 1.25;
+    }
+
+    /* Fotos sobrepostas na Missão 8 */
+    .photos-overlap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 270px;
+      margin: 12px 0 16px;
+    }
+    .photos-overlap .photo-frame {
+      position: relative;
+      width: 210px;
+      transition: transform 0.25s;
+    }
+    .photos-overlap .photo-frame:first-child {
+      transform: rotate(-7deg) translateX(18px);
+      z-index: 1;
+    }
+    .photos-overlap .photo-frame:last-child {
+      transform: rotate(7deg) translateX(-18px);
+      z-index: 2;
+    }
+    .photos-overlap .photo-frame:hover {
+      z-index: 5;
+      transform: scale(1.06) rotate(0deg);
+    }
+
+    .modal-text {
+      font-family: 'VT323', monospace;
+      font-size: clamp(20px, 3vw, 26px);
+      line-height: 1.35;
+      color: #2b2118;
+      margin: 10px 0 16px;
+    }
+
+    .letter-text {
+      font-family: 'VT323', monospace;
+      font-size: clamp(22px, 3.2vw, 30px);
+      line-height: 1.45;
+      color: #3d2414;
+      background: #fff3d1;
+      border: 2px dashed #b23a48;
+      padding: 18px;
+      margin: 14px 0 20px;
+      text-align: left;
+    }
+
+    /* Dica de interação */
+    #prompt-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #f7d774;
+      color: #f7d774;
+      padding: 8px 14px;
+      font-size: clamp(9px, 1.4vw, 12px);
+      display: none;
+      z-index: 10;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Controles Touch (Celular) */
+    #mobile-controls {
+      display: none;
+      width: 100%;
+      max-width: 960px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px 0;
+    }
+
+    @media (max-width: 768px), (pointer: coarse) {
+      #mobile-controls { display: flex; }
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(3, 48px);
+      gap: 4px;
+    }
+
+    .ctrl-btn {
+      background: #334155;
+      color: #fff;
+      border: 3px solid #94a3b8;
+      border-radius: 6px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .ctrl-btn:active { background: #f7d774; color: #0f172a; }
+
+    .btn-a {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #e63946;
+      border: 4px solid #fff;
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 20px;
+      box-shadow: 0 5px 0 #7a121b;
+    }
+    .btn-a:active { transform: translateY(3px); box-shadow: 0 2px 0 #7a121b; }
+  </style>
+</head>
+<body>
+
+  <div id="game-wrapper">
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <div id="hud">
+      <div class="hud-box" id="hud-progress">Memórias: 0/8</div>
+      <div class="hud-box" id="hud-target">Próxima: Restaurante Zeh</div>
+    </div>
+
+    <div id="prompt-hint">Pressione [A] ou [ESPAÇO]</div>
+
+    <div id="title-screen">
+      <h1>Ilha da Nenguinha</h1>
+      <p>Explore a ilha, converse com os personagens de cada lugar, faça suas escolhas e desbloqueie as 8 memórias até chegar ao farol!</p>
+      <button class="btn-pixel" id="btn-start">JOGAR</button>
+    </div>
+
+    <div id="modal-overlay">
+      <div class="modal-card" id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Controles para celular -->
+  <div id="mobile-controls">
+    <div class="dpad">
+      <div></div>
+      <button class="ctrl-btn" data-dir="up">▲</button>
+      <div></div>
+      <button class="ctrl-btn" data-dir="left">◀</button>
+      <div></div>
+      <button class="ctrl-btn" data-dir="right">▶</button>
+      <div></div>
+      <button class="ctrl-btn" data-dir="down">▼</button>
+      <div></div>
+    </div>
+    <button class="btn-a" id="btn-action">A</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const titleScreen = document.getElementById('title-screen');
+    const btnStart = document.getElementById('btn-start');
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalContent = document.getElementById('modal-content');
+    const promptHint = document.getElementById('prompt-hint');
+    const hudProgress = document.getElementById('hud-progress');
+    const hudTarget = document.getElementById('hud-target');
+
+    const WORLD_W = 1920;
+    const WORLD_H = 1080;
+
+    // Névoa de exploração
+    const fogCanvas = document.createElement('canvas');
+    fogCanvas.width = WORLD_W;
+    fogCanvas.height = WORLD_H;
+    const fogCtx = fogCanvas.getContext('2d');
+    fogCtx.fillStyle = '#0d1f2d';
+    fogCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    function revealFog(x, y, radius = 210) {
+      fogCtx.save();
+      fogCtx.globalCompositeOperation = 'destination-out';
+      const grad = fogCtx.createRadialGradient(x, y, radius * 0.45, x, y, radius);
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      fogCtx.fillStyle = grad;
+      fogCtx.beginPath();
+      fogCtx.arc(x, y, radius, 0, Math.PI * 2);
+      fogCtx.fill();
+      fogCtx.restore();
+    }
+
+    const mapImg = new Image();
+    mapImg.src = 'fotos/mapa.jfif';
+    let mapLoaded = false;
+    mapImg.onload = () => { mapLoaded = true; };
+
+    let gameStarted = false;
+    let modalOpen = false;
+    let currentMission = null;
+    const keys = {};
+    const touchDir = { up: false, down: false, left: false, right: false };
+
+    const player = { x: 370, y: 810, speed: 4.5, step: 0 };
+    const partner = { x: 325, y: 815 };
+    revealFog(player.x, player.y, 240);
+
+    // 8 Missões com diálogo + escolhas + fotos
+    const missions = [
+      {
+        id: 1,
+        x: 330, y: 810,
+        label: 'Restaurante Zeh',
+        title: 'Missão 1 — Dia Um',
+        date: '28/11/2025',
+        npcName: 'Garçom do Zeh',
+        npcIcon: '🧑‍🍳',
+        intro: 'Boa noite! Eu lembro demais dessa mesa… vocês chegaram tímidos, mas o papo rendeu a noite inteira. Me diz uma coisa: qual é o nome desse lugar onde tudo começou?',
+        choices: [
+          { text: '1) Restaurante Zeh — onde o primeiro encontro deu certo!', correct: true, reply: 'Aí sim! Uma ótima escolha — e a melhor noite possível.' },
+          { text: '2) Barraquinha de pastel da esquina', correct: false, reply: 'Haha, quase! Esse aí foi chique demais pra ser pastel de esquina. Tenta de novo!' }
+        ],
+        visited: false,
+        photos: [
+          { src: 'fotos/missao1_zeh.jfif', caption: 'Nosso primeiro encontro no Restaurante Zeh.' }
+        ]
+      },
+      {
+        id: 2,
+        x: 490, y: 630,
+        label: 'Palco & Cruzeta',
+        title: 'Missão 2 — De Zero a Cem',
+        date: '08/12 e 28/12/2025',
+        npcName: 'Segurança do Show',
+        npcIcon: '🎤',
+        intro: 'Ei, casal! Esse mês de dezembro foi corrido demais, viu? Teve show pesado e viagem pro interior. Você lembra qual banda tocou nesse show?',
+        choices: [
+          { text: '1) Show do Grafith + primeira vez em Cruzeta!', correct: true, reply: 'Isso aí! Do zero a cem em um único mês.' },
+          { text: '2) Show de ópera no teatro', correct: false, reply: 'Ópera não, né?! Aqui o negócio foi bem mais animado. Tenta a outra!' }
+        ],
+        visited: false,
+        photos: [
+          { src: 'fotos/missao2_grafith.jfif', caption: 'Show do Grafith.' },
+          { src: 'fotos/missao2_cruzeta.jfif', caption: 'Primeira vez em Cruzeta.' }
+        ]
+      },
+      {
+        id: 3,
+        x: 850, y: 850,
+        label: 'Praia & Lancha',
+        title: 'Missão 3 — Modo Casal: Ativado',
+        date: '03/01/2026',
+        npcName: 'Capitão da Lancha',
+        npcIcon: '⚓',
+        intro: 'Bem-vindos a bordo! Lembro de vocês nesse passeio… alguém estava meio com medo de entrar na água, mas acabou se divertindo muito. O que aconteceu nesse dia?',
+        choices: [
+          { text: '1) A gente se assumiu, entrou na lancha e ficou oficial!', correct: true, reply: 'Perfeito! Modo casal ativado com sucesso.' },
+          { text: '2) A gente só ficou olhando o mar de longe', correct: false, reply: 'Que nada! Vocês quebraram os medos e aproveitaram demais. Tenta de novo!' }
+        ],
+        visited: false,
+        photos: [
+          { src: 'fotos/missao3_verao.jfif', caption: 'O dia que a gente se assumiu.' },
+          { src: 'fotos/missao3_lancha.jfif', caption: 'Quebrando os medos, entrando na lancha e se divertindo muito.' },
+          { src: 'fotos/missao3_anel.jfif', caption: 'Uma noite muito boa e agora mais oficial que nunca.' }
+        ]
+      },
+      {
+        id: 4,
+        x: 910, y: 540,
+        label: 'Galo da Madrugada',
+        title: 'Missão 4 — Viajante',
+        date: '14/02/2026',
+        npcName: 'Folião de Recife',
+        npcIcon: '🎉',
+        intro: 'Eita que a energia aqui é lá em cima! Vocês vieram de longe só pra curtir o maior carnaval do mundo. Onde foi essa aventura?',
+        choices: [
+          { text: '1) No Galo da Madrugada, em Recife!', correct: true, reply: 'É isso mesmo! Só quem foi sabe o tamanho dessa festa.' },
+          { text: '2) Em casa dormindo cedo', correct: false, reply: 'Dormindo cedo nada! Vocês estavam no meio da folia. Tenta de novo!' }
+        ],
+        visited: false,
+        photos: [
+          { src: 'fotos/missao4_galo.jfif', caption: 'Conhecendo o maior carnaval do mundo, no Galo da Madrugada.' }
+        ]
+      },
+      {
+        id: 5,
+        x: 1290, y: 810,
+        label: 'Arena de Beach Tennis',
+        title: 'Missão 5 — Top 1',
+        date: '07/03/2026',
+        npcName: 'Juiz da Partida',
+        npcIcon: '🏆',
+        intro: 'Fim de jogo na quadra de areia! A dupla entrosou demais nesse torneio. Qual foi o resultado final?',
+        choices: [
+          { text: '1) Campeões — Top 1 no pódio!', correct: true, reply: 'Segura esse troféu! Dupla imbatível.' },
+          { text: '2) Eliminados na primeira rodada', correct: false, reply: 'De jeito nenhum! Vocês levantaram o troféu. Tenta a outra opção!' }
+        ],
+        visited: false,
+        photos: [
+          { src: 'fotos/missao4_bt.jfif', caption: 'Campeões.' }
+        ]
+      },
+      {
+        id: 6,
+        x: 1570, y: 630,
+        label: 'Jardim & Gazebo',
+        title: 'Missão 6 — Bolo, Beijo e Bagagem',
+        date: '04/04 e 12/06/2026',
+        npcName: 'Anfitrião da Festa',
+        npcIcon: '🎂',
+        intro: 'Aqui no jardim teve comemoração em dobro: aniversário do sogrão na Semana Santa e depois uma data muito especial em junho. Qual foi?',
+        choices: [
+          { text: '1) Primeiro Dia dos Namorados e primeira viagem a sós!', correct: true, reply: 'Que momento! Primeiro de muitos que ainda vão vir.' },
+          { text: '2) Só uma terça-feira qualquer', correct: false, reply: 'Nada disso! Foi uma data inesquecível. Tenta de novo!' }
+        ],
+        visited: false,
+        photos: [
+          { src: 'fotos/missao6_pascoa.jfif', caption: 'Semana Santa mais aniversário do sogrão.' },
+          { src: 'fotos/missao6_namorados.jfif', caption: 'Primeiro Dia dos Namorados de muitos e também primeira viagem a sós.' }
+        ]
+      },
+      {
+        id: 7,
+        x: 1370, y: 450,
+        label: 'Pracinha de Cruzeta',
+        title: 'Missão 7 — Festas de Outubro',
+        date: '10/10 e 18/10/2026',
+        npcName: 'Morador de Cruzeta',
+        npcIcon: '⛪',
+        intro: 'Outubro em Cruzeta é sempre especial demais! Vocês vieram pra fé e também pra festa. O que reuniu todo mundo aqui?',
+        choices: [
+          { text: '1) Peregrinação de N. S. dos Remédios e Festas de Outubro!', correct: true, reply: 'Com a família reunida fica ainda melhor!' },
+          { text: '2) Um feriado chuvoso sem sair de casa', correct: false, reply: 'Que nada! A pracinha estava cheia e iluminada. Tenta a outra!' }
+        ],
+        visited: false,
+        photos: [
+          { src: 'fotos/missao7_peregrinacao.jfif', caption: 'Peregrinação de Nossa Senhora dos Remédios, com a família reunida.' },
+          { src: 'fotos/missao7_festa_outubro.jfif', caption: 'Noite de festa em Cruzeta nas Festas de Outubro.' }
+        ]
+      },
+      {
+        id: 8,
+        x: 1250, y: 240,
+        label: 'Hotel 5 Estrelas',
+        title: 'Missão 8 — Um Ano de Paquera',
+        date: '13/11/2026',
+        npcName: 'Recepcionista do Hotel',
+        npcIcon: '⭐',
+        intro: 'Sejam bem-vindos à suíte! Tudo já está preparado e pago para uma comemoração surpresa em Natal. O que vocês estão celebrando?',
+        choices: [
+          { text: '1) Nosso primeiro ano de paquera!', correct: true, reply: 'Parabéns! Agora o caminho até o farol está aberto para vocês.' },
+          { text: '2) Uma reunião de trabalho chata', correct: false, reply: 'Imagina se fosse trabalho! Aqui é só comemoração. Tenta de novo!' }
+        ],
+        overlap: true,
+        text: 'Nosso primeiro ano de paquera — comemorado de surpresa num hotel cinco estrelas em Natal, e ainda por cima tudo pago!',
+        visited: false,
+        photos: [
+          { src: 'fotos/missao8_novembro_1.jfif', caption: '' },
+          { src: 'fotos/missao8_novembro_2.jfif', caption: '' }
+        ]
+      }
+    ];
+
+    const lighthouse = { x: 1660, y: 230, label: 'Farol — Carta Final' };
+
+    function getNextTarget() {
+      const next = missions.find(m => !m.visited);
+      return next || lighthouse;
+    }
+
+    function playBeep(freq = 520, duration = 0.08, type = 'square') {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), duration * 1000);
+      } catch (e) {}
+    }
+
+    function playWinSound() {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playBeep(f, 0.12, 'triangle'), i * 110));
+    }
+
+    btnStart.addEventListener('click', () => {
+      gameStarted = true;
+      titleScreen.style.display = 'none';
+      playWinSound();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.key.toLowerCase()] = true;
+      if ((e.key === ' ' || e.key.toLowerCase() === 'a' || e.key === 'Enter') && gameStarted && !modalOpen) {
+        tryInteract();
+      } else if (e.key === 'Escape' && modalOpen) {
+        closeModal();
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    document.querySelectorAll('.ctrl-btn').forEach(btn => {
+      const dir = btn.dataset.dir;
+      btn.addEventListener('touchstart', (e) => { e.preventDefault(); touchDir[dir] = true; });
+      btn.addEventListener('touchend', (e) => { e.preventDefault(); touchDir[dir] = false; });
+      btn.addEventListener('mousedown', () => touchDir[dir] = true);
+      btn.addEventListener('mouseup', () => touchDir[dir] = false);
+      btn.addEventListener('mouseleave', () => touchDir[dir] = false);
+    });
+
+    document.getElementById('btn-action').addEventListener('click', () => {
+      if (gameStarted && !modalOpen) tryInteract();
+    });
+
+    function getNearestSpot() {
+      let best = null;
+      let minDist = 85;
+      for (const m of missions) {
+        const d = Math.hypot(player.x - m.x, player.y - m.y);
+        if (d < minDist) { minDist = d; best = { type: 'mission', data: m }; }
+      }
+      const dl = Math.hypot(player.x - lighthouse.x, player.y - lighthouse.y);
+      if (dl < 95) best = { type: 'lighthouse', data: lighthouse };
+      return best;
+    }
+
+    function tryInteract() {
+      const spot = getNearestSpot();
+      if (!spot) return;
+
+      if (spot.type === 'mission') {
+        currentMission = spot.data;
+        if (spot.data.visited) {
+          openMissionPhotos(spot.data);
+        } else {
+          openMissionDialog(spot.data);
+        }
+      } else if (spot.type === 'lighthouse') {
+        const done = missions.filter(m => m.visited).length;
+        if (done < missions.length) {
+          playBeep(220, 0.15, 'sawtooth');
+          openLockedModal(done);
+        } else {
+          playWinSound();
+          openFinalLetter();
+        }
+      }
+    }
+
+    function updateHud() {
+      const done = missions.filter(m => m.visited).length;
+      hudProgress.textContent = `Memórias: ${done}/${missions.length}`;
+      const target = getNextTarget();
+      hudTarget.textContent = `Próxima: ${target.label}`;
+    }
+
+    // ETAPA 1: Diálogo e escolhas
+    function openMissionDialog(m) {
+      modalOpen = true;
+      playBeep(460, 0.08, 'triangle');
+      modalContent.innerHTML = `
+        <div class="modal-badge">MISSÃO ${m.id}/8</div>
+        <div class="npc-header">
+          <span class="npc-icon">${m.npcIcon}</span>
+          <span>${m.npcName}</span>
+        </div>
+        <div class="dialog-box">${m.intro}</div>
+        <div class="choices-box">
+          ${m.choices.map((c, idx) => `
+            <button class="choice-btn" onclick="chooseOption(${idx})">${c.text}</button>
+          `).join('')}
+        </div>
+        <div id="choice-feedback" class="modal-text" style="min-height: 28px; color: #b23a48;"></div>
+      `;
+      modalOverlay.classList.add('open');
+    }
+
+    window.chooseOption = function(idx) {
+      const m = currentMission;
+      const choice = m.choices[idx];
+      const feedback = document.getElementById('choice-feedback');
+      if (!choice.correct) {
+        playBeep(220, 0.15, 'sawtooth');
+        feedback.textContent = choice.reply;
+        return;
+      }
+
+      playWinSound();
+      m.visited = true;
+      updateHud();
+      modalContent.innerHTML = `
+        <div class="modal-badge">MISSÃO ${m.id}/8 CONCLUÍDA!</div>
+        <div class="npc-header">
+          <span class="npc-icon">${m.npcIcon}</span>
+          <span>${m.npcName}</span>
+        </div>
+        <div class="dialog-box">${choice.reply}</div>
+        <button class="btn-pixel" onclick="openMissionPhotos(currentMission)">VER MEMÓRIA 📸</button>
+      `;
+    };
+
+    // ETAPA 2: Fotos da memória
+    window.openMissionPhotos = function(m) {
+      modalOpen = true;
+      let photosHtml = '';
+      if (m.overlap) {
+        photosHtml = `
+          <div class="photos-overlap">
+            ${m.photos.map(p => `
+              <div class="photo-frame">
+                <img src="${p.src}" alt="${m.title}" onerror="this.alt='Adicione ${p.src}'" />
+              </div>
+            `).join('')}
+          </div>
+          <div class="modal-text">${m.text}</div>
+        `;
+      } else {
+        photosHtml = `
+          <div class="photos-grid">
+            ${m.photos.map(p => `
+              <div class="photo-frame">
+                <img src="${p.src}" alt="${p.caption}" onerror="this.alt='Adicione ${p.src}'" />
+                <div class="photo-caption">${p.caption}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      modalContent.innerHTML = `
+        <div class="modal-badge">MEMÓRIA ${m.id}/8</div>
+        <div class="modal-title">${m.title}</div>
+        <div class="modal-date">${m.date}</div>
+        ${photosHtml}
+        <button class="btn-pixel" onclick="closeModal()">FECHAR</button>
+      `;
+      modalOverlay.classList.add('open');
+    };
+
+    function openLockedModal(done) {
+      modalOpen = true;
+      modalContent.innerHTML = `
+        <div class="modal-badge">FAROL TRANCADO</div>
+        <div class="modal-title">Quase lá, Nenguinha!</div>
+        <div class="modal-text">Você já completou ${done} de 8 missões. Siga a seta para liberar a carta final no farol!</div>
+        <button class="btn-pixel" onclick="closeModal()">VOLTAR</button>
+      `;
+      modalOverlay.classList.add('open');
+    }
+
+    function openFinalLetter() {
+      modalOpen = true;
+      modalContent.innerHTML = `
+        <div class="modal-badge">CARTA FINAL — NO FAROL</div>
+        <div class="modal-title">Para você, Nenguinha</div>
+        <div class="letter-text">
+          Tudo aconteceu tão rápido, mas ao mesmo tempo parece que já faz tanto tempo que a gente nem percebeu o tempo passar. Só tenho a agradecer a Deus por ter te colocado no meu caminho, Nenguinha. Que venham muitos e muitos outros anos pela frente para a gente continuar comemorando juntos.
+        </div>
+        <button class="btn-pixel" onclick="closeModal()">CONTINUAR NA ILHA</button>
+      `;
+      modalOverlay.classList.add('open');
+    }
+
+    window.closeModal = function() {
+      modalOpen = false;
+      modalOverlay.classList.remove('open');
+      playBeep(400, 0.06);
+    };
+
+    function update() {
+      if (!gameStarted || modalOpen) return;
+
+      let dx = 0, dy = 0;
+      if (keys['arrowup'] || keys['w'] || touchDir.up) dy -= 1;
+      if (keys['arrowdown'] || keys['s'] || touchDir.down) dy += 1;
+      if (keys['arrowleft'] || keys['a'] || touchDir.left) dx -= 1;
+      if (keys['arrowright'] || keys['d'] || touchDir.right) dx += 1;
+
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        player.x += (dx / len) * player.speed;
+        player.y += (dy / len) * player.speed;
+        player.step += 0.22;
+        revealFog(player.x, player.y, 210);
+      }
+
+      player.x = Math.max(80, Math.min(WORLD_W - 80, player.x));
+      player.y = Math.max(80, Math.min(WORLD_H - 80, player.y));
+
+      const pdx = player.x - partner.x;
+      const pdy = player.y - partner.y;
+      const pdist = Math.hypot(pdx, pdy);
+      if (pdist > 44) {
+        partner.x += (pdx / pdist) * (player.speed * 0.92);
+        partner.y += (pdy / pdist) * (player.speed * 0.92);
+      }
+
+      const spot = getNearestSpot();
+      if (spot) {
+        promptHint.style.display = 'block';
+        promptHint.textContent = spot.type === 'mission' && !spot.data.visited
+          ? `Apertar [A] — Falar com ${spot.data.npcName}`
+          : `Apertar [A] — ${spot.data.label}`;
+      } else {
+        promptHint.style.display = 'none';
+      }
+    }
+
+    function drawArrowToTarget(camX, camY, time) {
+      const target = getNextTarget();
+      const dx = target.x - player.x;
+      const dy = target.y - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 75) return;
+
+      const angle = Math.atan2(dy, dx);
+      const bob = Math.sin(time * 0.008) * 6;
+      const arrowDist = 72 + bob;
+
+      const ax = (player.x - camX) + Math.cos(angle) * arrowDist;
+      const ay = (player.y - camY) + Math.sin(angle) * arrowDist;
+
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(angle);
+      ctx.fillStyle = '#f7d774';
+      ctx.strokeStyle = '#8c3b2b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(16, 0);
+      ctx.lineTo(-10, -11);
+      ctx.lineTo(-5, 0);
+      ctx.lineTo(-10, 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw(time) {
+      const camX = Math.max(0, Math.min(WORLD_W - canvas.width, player.x - canvas.width / 2));
+      const camY = Math.max(0, Math.min(WORLD_H - canvas.height, player.y - canvas.height / 2));
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      if (mapLoaded) {
+        ctx.drawImage(mapImg, 0, 0, WORLD_W, WORLD_H);
+      } else {
+        ctx.fillStyle = '#1f8aa5';
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+
+      for (const m of missions) {
+        const pulse = Math.sin(time * 0.006 + m.id) * 5;
+        ctx.fillStyle = m.visited ? 'rgba(82, 183, 136, 0.5)' : 'rgba(247, 215, 116, 0.5)';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, 26 + (m.visited ? 0 : pulse * 0.4), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = m.visited ? '#1b4332' : '#fff';
+        ctx.stroke();
+
+        ctx.font = 'bold 18px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (!m.visited) {
+          ctx.fillStyle = '#000';
+          ctx.fillText('!', m.x + 2, m.y - 34 + pulse + 2);
+          ctx.fillStyle = '#f7d774';
+          ctx.fillText('!', m.x, m.y - 34 + pulse);
+        } else {
+          ctx.fillStyle = '#fff';
+          ctx.fillText('✔', m.x, m.y);
+        }
+      }
+
+      drawFallbackCharacter(partner.x, partner.y, '#8d5524', '#3b2416', '#d9c5a0', false);
+      drawFallbackCharacter(player.x, player.y, '#f4d35e', '#6c4223', '#f4d35e', true);
+
+      ctx.drawImage(fogCanvas, 0, 0);
+      ctx.restore();
+
+      if (gameStarted) {
+        drawArrowToTarget(camX, camY, time);
+      }
+    }
+
+    function drawFallbackCharacter(x, y, shirt, hair, bottom, isGirl) {
+      const bob = Math.sin(player.step) * 3;
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 18, 13, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = shirt;
+      ctx.fillRect(x - 10, y - 5 + bob, 20, 18);
+      if (!isGirl) {
+        ctx.fillStyle = bottom;
+        ctx.fillRect(x - 10, y + 8 + bob, 20, 8);
+      }
+      ctx.fillStyle = '#f5cba7';
+      ctx.fillRect(x - 11, y - 24 + bob, 22, 19);
+      ctx.fillStyle = hair;
+      ctx.fillRect(x - 12, y - 27 + bob, 24, 8);
+      if (isGirl) {
+        ctx.fillRect(x - 14, y - 19 + bob, 4, 20);
+        ctx.fillRect(x + 10, y - 19 + bob, 4, 20);
+      }
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(x - 5, y - 16 + bob, 3, 4);
+      ctx.fillRect(x + 3, y - 16 + bob, 3, 4);
+    }
+
+    function loop(time) {
+      update();
+      draw(time);
+      requestAnimationFrame(loop);
+    }
+
+    updateHud();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
