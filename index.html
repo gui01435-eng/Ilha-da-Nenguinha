@@ -667,7 +667,7 @@
       },
       {
         id: 6,
-        x: 1570, y: 630,
+        x: 1555, y: 715,
         npcType: 'anfitriao',
         label: 'Jardim & Gazebo',
         title: 'Missão 6 — Bolo, Beijo e Bagagem',
@@ -687,7 +687,7 @@
       },
       {
         id: 7,
-        x: 1370, y: 450,
+        x: 1350, y: 525,
         npcType: 'morador',
         label: 'Pracinha de Cruzeta',
         title: 'Missão 7 — Festas de Outubro',
@@ -707,7 +707,7 @@
       },
       {
         id: 8,
-        x: 1250, y: 240,
+        x: 1250, y: 315,
         npcType: 'recepcionista',
         label: 'Hotel 5 Estrelas',
         title: 'Missão 8 — Um Ano de Paquera',
@@ -1036,28 +1036,24 @@
 
       // Corpo e acessórios por personagem
       if (type === 'garcom') {
-        // Camisa listrada + avental branco
         ctx.fillStyle = '#2d3748';
         ctx.fillRect(x - 10, y + 9 + bob, 20, 9);
         ctx.fillStyle = '#cbd5e1';
         ctx.fillRect(x - 10, y - 5 + bob, 20, 14);
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(x - 8, y - 3 + bob, 16, 15);
-        // Bandeja com bebida
         ctx.fillStyle = '#94a3b8';
         ctx.fillRect(x + 9, y - 1 + bob, 11, 3);
         ctx.fillStyle = '#f59e0b';
         ctx.fillRect(x + 12, y - 8 + bob, 5, 7);
       } else if (type === 'seguranca') {
-        // Uniforme preto tático
         ctx.fillStyle = '#1f2937';
         ctx.fillRect(x - 11, y - 6 + bob, 22, 24);
         ctx.fillStyle = '#111827';
-        ctx.fillRect(x - 11, y + 6 + bob, 22, 4); // cinto
+        ctx.fillRect(x - 11, y + 6 + bob, 22, 4);
         ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(x + 3, y - 2 + bob, 4, 4); // distintivo
+        ctx.fillRect(x + 3, y - 2 + bob, 4, 4);
       } else if (type === 'capitao') {
-        // Uniforme naval + boia
         ctx.fillStyle = '#1e3a8a';
         ctx.fillRect(x - 11, y - 5 + bob, 22, 23);
         ctx.fillStyle = '#ffffff';
@@ -1065,7 +1061,6 @@
         ctx.fillStyle = '#1e3a8a';
         ctx.fillRect(x - 5, y - 1 + bob, 10, 2);
         ctx.fillRect(x - 5, y + 4 + bob, 10, 2);
-        // Boia salva-vidas laranja
         ctx.fillStyle = '#ea580c';
         ctx.beginPath();
         ctx.arc(x + 12, y + 6 + bob, 6, 0, Math.PI * 2);
@@ -1075,7 +1070,6 @@
         ctx.arc(x + 12, y + 6 + bob, 2.5, 0, Math.PI * 2);
         ctx.fill();
       } else if (type === 'foliao') {
-        // Roupa colorida de carnaval
         ctx.fillStyle = '#ec4899';
         ctx.fillRect(x - 9, y - 4 + bob, 18, 12);
         ctx.fillStyle = '#facc15';
@@ -1084,7 +1078,6 @@
         ctx.fillRect(x - 6, y + 6 + bob, 5, 7);
         ctx.fillStyle = '#3b82f6';
         ctx.fillRect(x + 2, y + 6 + bob, 5, 7);
-        // Sombrinha de frevo
         ctx.strokeStyle = '#78350f';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -1104,7 +1097,6 @@
         ctx.arc(x - 13, y - 26 + bob, 3.5, Math.PI, 0);
         ctx.fill();
       } else if (type === 'juiz') {
-        // Polo amarela/azul + bermuda escura + prancheta
         ctx.fillStyle = '#1e293b';
         ctx.fillRect(x - 10, y + 7 + bob, 20, 10);
         ctx.fillStyle = '#facc15';
@@ -1112,13 +1104,11 @@
         ctx.fillStyle = '#1e3a8a';
         ctx.fillRect(x - 10, y - 5 + bob, 5, 6);
         ctx.fillRect(x + 5, y - 5 + bob, 5, 6);
-        // Prancheta
         ctx.fillStyle = '#b45309';
         ctx.fillRect(x + 8, y - 2 + bob, 7, 10);
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(x + 9, y + bob, 5, 7);
       } else if (type === 'anfitriao') {
-        // Camisa florida + bermuda cáqui + microfone
         ctx.fillStyle = '#d6d3d1';
         ctx.fillRect(x - 10, y + 7 + bob, 20, 10);
         ctx.fillStyle = '#10b981';
@@ -1128,13 +1118,11 @@
         ctx.fillRect(x + 2, y + 1 + bob, 4, 4);
         ctx.fillStyle = '#fde047';
         ctx.fillRect(x - 1, y - 3 + bob, 4, 3);
-        // Microfone
         ctx.fillStyle = '#334155';
         ctx.fillRect(x - 13, y - 2 + bob, 3, 9);
         ctx.fillStyle = '#94a3b8';
         ctx.fillRect(x - 14, y - 5 + bob, 5, 4);
       } else if (type === 'morador') {
-        // Camisa aberta bege + bermuda marrom
         ctx.fillStyle = '#78716c';
         ctx.fillRect(x - 10, y + 7 + bob, 20, 10);
         ctx.fillStyle = '#fef3c7';
@@ -1142,14 +1130,12 @@
         ctx.fillStyle = skin;
         ctx.fillRect(x - 3, y - 5 + bob, 6, 11);
       } else if (type === 'recepcionista') {
-        // Uniforme verde água + calça escura + prancheta
         ctx.fillStyle = '#334155';
         ctx.fillRect(x - 10, y + 7 + bob, 20, 10);
         ctx.fillStyle = '#6ee7b7';
         ctx.fillRect(x - 10, y - 5 + bob, 20, 12);
         ctx.fillStyle = '#fda4af';
         ctx.fillRect(x - 3, y - 5 + bob, 6, 5);
-        // Prancheta
         ctx.fillStyle = '#92400e';
         ctx.fillRect(x + 7, y - 2 + bob, 7, 10);
         ctx.fillStyle = '#ffffff';
@@ -1169,10 +1155,8 @@
       if (type === 'garcom') {
         ctx.fillStyle = '#451a03';
         ctx.fillRect(x - 11, y - 26 + bob, 22, 6);
-        // Bigode
         ctx.fillRect(x - 4, y - 10 + bob, 8, 2);
       } else if (type === 'seguranca') {
-        // Óculos escuros
         ctx.fillStyle = '#000000';
         ctx.fillRect(x - 8, y - 16 + bob, 7, 4);
         ctx.fillRect(x + 1, y - 16 + bob, 7, 4);
@@ -1180,10 +1164,8 @@
         ctx.fillStyle = '#27272a';
         ctx.fillRect(x - 10, y - 25 + bob, 20, 4);
       } else if (type === 'capitao') {
-        // Barba
         ctx.fillStyle = '#451a03';
         ctx.fillRect(x - 10, y - 11 + bob, 20, 6);
-        // Quepe branco
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(x - 12, y - 30 + bob, 24, 7);
         ctx.fillStyle = '#1e3a8a';
@@ -1193,7 +1175,6 @@
       } else if (type === 'foliao') {
         ctx.fillStyle = '#292524';
         ctx.fillRect(x - 12, y - 26 + bob, 24, 7);
-        // Enfeite colorido na cabeça
         ctx.fillStyle = '#ef4444';
         ctx.fillRect(x - 4, y - 31 + bob, 4, 6);
         ctx.fillStyle = '#facc15';
@@ -1203,18 +1184,15 @@
       } else if (type === 'juiz') {
         ctx.fillStyle = '#78350f';
         ctx.fillRect(x - 11, y - 25 + bob, 22, 5);
-        // Viseira bege
         ctx.fillStyle = '#fde68a';
         ctx.fillRect(x - 12, y - 24 + bob, 24, 4);
       } else if (type === 'anfitriao') {
         ctx.fillStyle = '#451a03';
         ctx.fillRect(x - 11, y - 26 + bob, 22, 6);
-        // Óculos de sol na cabeça
         ctx.fillStyle = '#ef4444';
         ctx.fillRect(x - 8, y - 26 + bob, 6, 4);
         ctx.fillRect(x + 2, y - 26 + bob, 6, 4);
       } else if (type === 'morador') {
-        // Chapéu de palha
         ctx.fillStyle = '#d4a373';
         ctx.fillRect(x - 16, y - 24 + bob, 32, 4);
         ctx.fillRect(x - 10, y - 31 + bob, 20, 7);
@@ -1223,7 +1201,7 @@
       } else if (type === 'recepcionista') {
         ctx.fillStyle = '#5c4033';
         ctx.fillRect(x - 11, y - 26 + bob, 22, 6);
-        ctx.fillRect(x + 8, y - 22 + bob, 5, 6); // coque lateral
+        ctx.fillRect(x + 8, y - 22 + bob, 5, 6);
       }
 
       // Ícone acima da cabeça: '!' amarelo quicando ou '✔' verde se concluída
